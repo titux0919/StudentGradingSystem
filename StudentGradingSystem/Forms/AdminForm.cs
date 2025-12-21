@@ -1,8 +1,5 @@
 ﻿using StudentGradingSystem.Models;
-using StudentGradingSystem.Repositories;
-using System;
 using System.Windows.Forms;
-using StudentGradingSystem.Repositories;
 
 
 namespace StudentGradingSystem.Forms
@@ -10,15 +7,13 @@ namespace StudentGradingSystem.Forms
     public partial class AdminForm : Form
     {
         private readonly Naudotojas _naudotojas;
-        private readonly GrupeRepository _grupeRepository = new GrupeRepository();
-
         public AdminForm(Naudotojas naudotojas)
         {
             InitializeComponent();
             _naudotojas = naudotojas;
 
             // Parodome prisijungusį vartotoją
-            lblUser.Text = $"Prisijungęs: {naudotojas.Vardas} {naudotojas.Pavarde} ({naudotojas.Role})";
+            lblUser.Text = $"Prisijungęs: {_naudotojas.Vardas} {_naudotojas.Pavarde} ({_naudotojas.Role})";
         }
 
         private void btnAtsijungti_Click(object sender, EventArgs e)
@@ -27,39 +22,27 @@ namespace StudentGradingSystem.Forms
             this.Close();
         }
 
-        // PRIDEDU DU TUŠČIUS METODUS
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-            // Nieko nedarau – kad tik dizaineris nesinervuotų
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            // Jei ateity nenaudosiu, galėsiu išjungti šitą eventą per Designer
-        }
-
         private void btnRodytiGrupes_Click(object sender, EventArgs e)
         {
             using (var form = new GrupesForm())
             {
-                form.ShowDialog();
+                form.ShowDialog(this);
             }
         }
 
         private void btnDestytojai_Click(object sender, EventArgs e)
         {
-            using (var f = new DestytojaiForm())
+            using (var form = new DestytojaiForm())
             {
-                f.ShowDialog(this);   // modal langas, kaip GrupesForm
+                form.ShowDialog(this);   // modal langas, kaip GrupesForm
             }
         }
 
         private void btnStudentai_Click(object sender, EventArgs e)
         {
-            using (var f = new StudentaiForm())
+            using (var form = new StudentaiForm())
             {
-                f.ShowDialog();
+                form.ShowDialog(this);
             }
         }
 
@@ -67,7 +50,7 @@ namespace StudentGradingSystem.Forms
         {
             using (var form = new DalykuValdymasForm())
             {
-                form.ShowDialog();
+                form.ShowDialog(this);
             }
         }
     }
