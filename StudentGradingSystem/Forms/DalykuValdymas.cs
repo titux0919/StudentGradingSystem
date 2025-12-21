@@ -2,25 +2,69 @@
 using System.Windows.Forms;
 using StudentGradingSystem.Models;
 using StudentGradingSystem.Repositories;
+using StudentGradingSystem.Interfaces;
 
 namespace StudentGradingSystem.Forms
 {
     public partial class DalykuValdymasForm : Form
     {
-        private readonly DalykasRepository _dalykasRepository = new DalykasRepository();
+        // Naudojam interfeisą – forma nepririšta prie konkrečios DB realizacijos
+        private readonly IDalykasRepository _dalykasRepository;
+
+        // Kad SelectionChanged nesuveiktų, kai valomas pasirinkimas
+        private bool _suppressSelectionChanged = false;
 
         public DalykuValdymasForm()
         {
             InitializeComponent();
+
+            // Sukuriam konkrečią repository realizaciją, kurią naudos forma
+            _dalykasRepository = new DalykasRepository();
+
+            // Kai DataGridView užpildytas duomenimis
+            dgvDalykai.DataBindingComplete += dgvDalykai_DataBindingComplete;
+
+            // Kai forma parodyta vartotojui
+            this.Shown += DalykuValdymasForm_Shown;
+
+            // Užkraunam duomenis iš DB
             UzkrautiDalykus();
+        }
+
+        private void DalykuValdymasForm_Shown(object sender, EventArgs e)
+        {
+            // Atidarius formą – išvalom bet kokį automatinį pasirinkimą
+            ResetSelectionAndInput();
+        }
+
+        private void dgvDalykai_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            // Nuimam automatinį pirmos eilutės pažymėjimą
+            ResetSelectionAndInput();
+        }
+
+        private void ResetSelectionAndInput()
+        {
+            try
+            {
+                _suppressSelectionChanged = true;
+
+                dgvDalykai.ClearSelection();   // Nuimam pažymėjimą
+                dgvDalykai.CurrentCell = null; // Pašalinam aktyvią celę
+                txtPavadinimas.Clear();        // Išvalom lauką
+            }
+            finally
+            {
+                _suppressSelectionChanged = false;
+            }
         }
 
         private void UzkrautiDalykus()
         {
-            var dalykai = _dalykasRepository.GetAll();
-            dgvDalykai.DataSource = dalykai;
+            // Gaunam visus dalykus iš DB
+            dgvDalykai.DataSource = _dalykasRepository.GetAll();
 
-            // Šiek tiek sutvarkom stulpeles
+            // Stulpelių pavadinimai ir plotis
             if (dgvDalykai.Columns["Id"] != null)
             {
                 dgvDalykai.Columns["Id"].HeaderText = "Id";
@@ -30,19 +74,29 @@ namespace StudentGradingSystem.Forms
             if (dgvDalykai.Columns["Pavadinimas"] != null)
             {
                 dgvDalykai.Columns["Pavadinimas"].HeaderText = "Pavadinimas";
-                dgvDalykai.Columns["Pavadinimas"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                dgvDalykai.Columns["Pavadinimas"].AutoSizeMode =
+                    DataGridViewAutoSizeColumnMode.Fill;
             }
+
+            ResetSelectionAndInput();
         }
 
         private void dgvDalykai_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvDalykai.CurrentRow == null)
+            // Apsauga nuo automatinio pasirinkimo
+            if (_suppressSelectionChanged)
                 return;
 
+            // Jei niekas nepasirinkta – nieko nedarome
+            if (dgvDalykai.CurrentRow == null || dgvDalykai.CurrentCell == null)
+                return;
+
+            // Paimame pasirinktą dalyką iš lentelės
             var dalykas = dgvDalykai.CurrentRow.DataBoundItem as Dalykas;
             if (dalykas == null)
                 return;
 
+            // Parodome pasirinkto dalyko pavadinimą redagavimui
             txtPavadinimas.Text = dalykas.Pavadinimas;
         }
 
@@ -50,42 +104,41 @@ namespace StudentGradingSystem.Forms
         {
             string pav = txtPavadinimas.Text.Trim();
 
+            // Neleidžiam tuščio pavadinimo
             if (string.IsNullOrWhiteSpace(pav))
             {
-                MessageBox.Show("Įvesk dalyko pavadinimą.", "Klaida",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Įvesk dalyko pavadinimą.");
                 return;
             }
 
-            var naujas = new Dalykas
-            {
-                Pavadinimas = pav
-            };
+            // Sukuriam naują dalyką
+            var naujas = new Dalykas { Pavadinimas = pav };
 
             try
             {
+                // Išsaugom naują dalyką DB
                 _dalykasRepository.Add(naujas);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Nepavyko pridėti dalyko.\n" + ex.Message,
-                    "Klaida", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Nepavyko pridėti.\n" + ex.Message);
                 return;
             }
 
-            txtPavadinimas.Clear();
+            // Atnaujiname lentelę ir išvalom laukus
             UzkrautiDalykus();
+            ResetSelectionAndInput();
         }
 
         private void btnRedaguoti_Click(object sender, EventArgs e)
         {
+            // Negalima redaguoti be pasirinkimo
             if (dgvDalykai.CurrentRow == null)
             {
-                MessageBox.Show("Pasirink dalyką iš sąrašo.", "Klaida",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Pasirink dalyką.");
                 return;
             }
-
+            // Paimam pasirinktą dalyką iš lentelės
             var dalykas = dgvDalykai.CurrentRow.DataBoundItem as Dalykas;
             if (dalykas == null)
                 return;
@@ -93,21 +146,20 @@ namespace StudentGradingSystem.Forms
             string pav = txtPavadinimas.Text.Trim();
             if (string.IsNullOrWhiteSpace(pav))
             {
-                MessageBox.Show("Įvesk dalyko pavadinimą.", "Klaida",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Įvesk pavadinimą.");
                 return;
             }
-
+            // Atnaujinam dalyko pavadinimą
             dalykas.Pavadinimas = pav;
 
             try
             {
+                // Išsaugom pakeitimus DB
                 _dalykasRepository.Update(dalykas);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Nepavyko atnaujinti dalyko.\n" + ex.Message,
-                    "Klaida", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Nepavyko atnaujinti.\n" + ex.Message);
                 return;
             }
 
@@ -116,10 +168,10 @@ namespace StudentGradingSystem.Forms
 
         private void btnTrinti_Click(object sender, EventArgs e)
         {
+            // Negalima trinti be pasirinkimo
             if (dgvDalykai.CurrentRow == null)
             {
-                MessageBox.Show("Pasirink dalyką iš sąrašo.", "Klaida",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Pasirink dalyką.");
                 return;
             }
 
@@ -127,32 +179,30 @@ namespace StudentGradingSystem.Forms
             if (dalykas == null)
                 return;
 
-            var ats = MessageBox.Show(
-                "Ar tikrai ištrinti dalyką?",
+            // Patvirtinam trynimą
+            if (MessageBox.Show("Ar tikrai trinti?",
                 "Patvirtinimas",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (ats != DialogResult.Yes)
+                MessageBoxButtons.YesNo) != DialogResult.Yes)
                 return;
 
             try
             {
+                // Ištriname dalyką iš DB
                 _dalykasRepository.Delete(dalykas.Id);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Nepavyko ištrinti dalyko.\n" + ex.Message,
-                    "Klaida", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Nepavyko ištrinti.\n" + ex.Message);
                 return;
             }
 
-            txtPavadinimas.Clear();
             UzkrautiDalykus();
+            ResetSelectionAndInput();
         }
 
         private void btnUzdaryti_Click(object sender, EventArgs e)
         {
+            // Uždaro formą
             this.Close();
         }
     }

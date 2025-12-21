@@ -4,6 +4,7 @@ using StudentGradingSystem.Models;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija grupių duomenų prieigai
     public class GrupeRepository
     {
         // Gauti visas grupes
@@ -20,6 +21,7 @@ namespace StudentGradingSystem.Repositories
                 using (var cmd = new MySqlCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
                 {
+                    // Skaitome visas eiles iš DB
                     while (reader.Read())
                     {
                         rezultatas.Add(new Grupe
@@ -45,13 +47,14 @@ namespace StudentGradingSystem.Repositories
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // Perduodame pavadinimą per parametrą
                     cmd.Parameters.AddWithValue("@pavadinimas", grupe.Pavadinimas);
                     cmd.ExecuteNonQuery();
                 }
             }
         }
 
-        // Atnaujinti esamos grupės pavadinimą
+        // Atnaujinti esamos grupės pavadinimą pagal ID
         public void Update(Grupe grupe)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))

@@ -1,24 +1,32 @@
 ﻿using StudentGradingSystem.Models;
 using System.Windows.Forms;
 
-
 namespace StudentGradingSystem.Forms
 {
+    // Pagrindinis admino meniu langas
+    // Partial class, nes dalis kodo sugeneruota dizainerio
     public partial class AdminForm : Form
     {
+        // Saugo prisijungusį vartotoją visam laikui
+        // readonly, nes nekeičiamas po prisijungimo
         private readonly Naudotojas _naudotojas;
-        public AdminForm(Naudotojas naudotojas)
+
+        // "naudotojas" ateina iš LoginForm
+        // "Naudotojas" ateina iš Models 
+        public AdminForm(Naudotojas naudotojas) // konstruktorius
         {
             InitializeComponent();
+            // saugo prijungusį vartotoją 
             _naudotojas = naudotojas;
 
-            // Parodome prisijungusį vartotoją
+            // Parodomas prisijungęs vartotojas
             lblUser.Text = $"Prisijungęs: {_naudotojas.Vardas} {_naudotojas.Pavarde} ({_naudotojas.Role})";
         }
 
+        // Atsijungimo mygtukas
         private void btnAtsijungti_Click(object sender, EventArgs e)
         {
-            // Uždarome langą ir grįžtame į LoginForm
+            // Uždaromas langas ir grįžimas į LoginForm
             this.Close();
         }
 
@@ -26,6 +34,7 @@ namespace StudentGradingSystem.Forms
         {
             using (var form = new GrupesForm())
             {
+                // this nurodo, kad AdminForm yra tėvinis langas GrupesForm
                 form.ShowDialog(this);
             }
         }

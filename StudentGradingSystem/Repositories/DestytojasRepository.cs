@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija dėstytojų duomenų prieigai
     public class DestytojasRepository
     {
         // Gauti visus dėstytojus
@@ -15,6 +16,7 @@ namespace StudentGradingSystem.Repositories
             {
                 conn.Open();
 
+                // Užklausą ribojame tik dėstytojais
                 string sql = @"SELECT Id, PrisijungimoVardas, Slaptazodis, Vardas, Pavarde, Role
                                FROM naudotojai
                                WHERE Role = 'Destytojas'";
@@ -22,6 +24,7 @@ namespace StudentGradingSystem.Repositories
                 using (var cmd = new MySqlCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
                 {
+                    // Skaityti rezultatus ir paverčiam į objektus
                     while (reader.Read())
                     {
                         list.Add(new Naudotojas
@@ -57,13 +60,14 @@ VALUES (@login, @pass, @vardas, @pavarde, @role);";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // Nustatome parametrus
                     cmd.Parameters.AddWithValue("@login", login);
                     cmd.Parameters.AddWithValue("@pass", destytojas.Slaptazodis);
                     cmd.Parameters.AddWithValue("@vardas", destytojas.Vardas);
                     cmd.Parameters.AddWithValue("@pavarde", destytojas.Pavarde);
                     cmd.Parameters.AddWithValue("@role", "Destytojas");
 
-                    cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery(); // Vykdyti įterpimą (INSERT)
                 }
             }
         }
@@ -75,6 +79,7 @@ VALUES (@login, @pass, @vardas, @pavarde, @role);";
             {
                 conn.Open();
 
+                // Atnaujiname tik dėstytojus (pap. ROLE filtras)
                 string sql = @"
 UPDATE naudotojai
 SET Vardas = @vardas,
@@ -92,13 +97,14 @@ WHERE Id = @id AND Role = 'Destytojas';";
             }
         }
 
-        // Ištrinti dėstytoją
+        // Ištrinti dėstytoją pagal ID
         public void Delete(int id)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))
             {
                 conn.Open();
-
+               
+                // triname tik dėstytojus
                 string sql = "DELETE FROM naudotojai WHERE Id = @id AND Role = 'Destytojas';";
 
                 using (var cmd = new MySqlCommand(sql, conn))

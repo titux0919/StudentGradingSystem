@@ -2,12 +2,13 @@
 
 namespace StudentGradingSystem.Interfaces
 {
+    // Interfeisas naudotojų duomenų prieigai
     public interface INaudotojasRepository
     {
-        // Būtent toks metodas, kokį naudoja LoginForm
+        // Naudojamas prisijungimui (LoginForm)
         Naudotojas GetByNameAndPassword(string vardas, string slaptazodis);
 
-        // Jei tavo NaudotojasRepository turi Add – paliekam, jei ne, gali ištrinti
+        // Prideda naują naudotoją (DestytojaiForm)
         void Add(Naudotojas naudotojas);
     }
 }

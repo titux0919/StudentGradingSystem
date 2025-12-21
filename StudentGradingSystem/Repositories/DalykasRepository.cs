@@ -1,12 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using MySql.Data.MySqlClient;
 using StudentGradingSystem.Models;
 using StudentGradingSystem.Interfaces;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija dalykų duomenų prieigai
     public class DalykasRepository : IDalykasRepository
     {
+        // Gauti visus dalykus
         public List<Dalykas> GetAll()
         {
             var list = new List<Dalykas>();
@@ -20,6 +23,7 @@ namespace StudentGradingSystem.Repositories
                 using (var cmd = new MySqlCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
                 {
+                    // Skaitome visas eiles iš DB
                     while (reader.Read())
                     {
                         list.Add(new Dalykas
@@ -34,7 +38,7 @@ namespace StudentGradingSystem.Repositories
             return list;
         }
 
-        // ⭐ ŠITĄ METODĄ PRIDEDAM – DĖL JO IR PYKSTA
+        // Grąžina vieną dalyką pagal ID (jeigu neranda - grąžina null)
         public Dalykas GetById(int id)
         {
             Dalykas dalykas = null;
@@ -47,10 +51,12 @@ namespace StudentGradingSystem.Repositories
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // perduodam ID saugiai per parametrą
                     cmd.Parameters.AddWithValue("@id", id);
 
                     using (var reader = cmd.ExecuteReader())
                     {
+                        // jeigu rado, sukuriam objektą
                         if (reader.Read())
                         {
                             dalykas = new Dalykas
@@ -66,21 +72,75 @@ namespace StudentGradingSystem.Repositories
             return dalykas;
         }
 
-        // Jeigu turi šituos metodus – palik savo versijas,
-        // jei neturi – gali kol kas dėti NotImplementedException (ar parašyti normaliai)
+        // Prideda naują dalyką
         public void Add(Dalykas dalykas)
         {
-            throw new NotImplementedException();
+            // Apsauga nuo null reikšmės
+            if (dalykas == null)
+                throw new ArgumentNullException(nameof(dalykas));
+
+            using (var conn = new MySqlConnection(Database.ConnectionString))
+            {
+                conn.Open();
+
+                string sql = @"INSERT INTO dalykai (Pavadinimas) VALUES (@pav)";
+
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@pav", dalykas.Pavadinimas);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
+        // Atnaujina dalyko pavadinimą pagal ID
         public void Update(Dalykas dalykas)
         {
-            throw new NotImplementedException();
+            if (dalykas == null)
+                throw new ArgumentNullException(nameof(dalykas));
+
+            using (var conn = new MySqlConnection(Database.ConnectionString))
+            {
+                conn.Open();
+
+                string sql = @"UPDATE dalykai 
+                               SET Pavadinimas = @pav 
+                               WHERE Id = @id";
+
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@pav", dalykas.Pavadinimas);
+                    cmd.Parameters.AddWithValue("@id", dalykas.Id);
+
+                    int affected = cmd.ExecuteNonQuery();
+
+                    // Jei nieko neatnaujino – reiškia ID nerastas (naudinga debug'ui)
+                    if (affected == 0)
+                        throw new Exception("Dalykas nerastas (nepavyko atnaujinti, nes nėra tokio Id).");
+                }
+            }
         }
 
+        // Ištrina dalyką pagal ID
         public void Delete(int id)
         {
-            throw new NotImplementedException();
+            using (var conn = new MySqlConnection(Database.ConnectionString))
+            {
+                conn.Open();
+
+                string sql = @"DELETE FROM dalykai WHERE Id = @id";
+
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", id);
+
+                    int affected = cmd.ExecuteNonQuery();
+
+                    // Jei nieko neištrynė – reiškia ID nerastas
+                    if (affected == 0)
+                        throw new Exception("Dalykas nerastas (nepavyko ištrinti, nes nėra tokio Id).");
+                }
+            }
         }
     }
 }

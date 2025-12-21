@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija studentų duomenų prieigai
     public class StudentasRepository
     {
         // Gauti visus studentus
@@ -20,6 +21,7 @@ namespace StudentGradingSystem.Repositories
                 using (var cmd = new MySqlCommand(sql, conn))
                 using (var reader = cmd.ExecuteReader())
                 {
+                    // Skaitom visus studentus iš DB
                     while (reader.Read())
                     {
                         list.Add(new Studentas
@@ -52,10 +54,12 @@ WHERE GrupeId = @grupeId";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // Parametras – saugus filtravimas pagal grupę
                     cmd.Parameters.AddWithValue("@grupeId", grupeId);
 
                     using (var reader = cmd.ExecuteReader())
                     {
+                        // Skaitom studentus priklausančius grupei
                         while (reader.Read())
                         {
                             list.Add(new Studentas
@@ -90,12 +94,12 @@ VALUES (@vardas, @pavarde, @grupeId);";
                     cmd.Parameters.AddWithValue("@pavarde", studentas.Pavarde);
                     cmd.Parameters.AddWithValue("@grupeId", studentas.GrupeId);
 
-                    cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery(); // vykdome INSERT
                 }
             }
         }
 
-        // Atnaujinti studentą
+        // Atnaujinti studentą duomenis pagal ID
         public void Update(Studentas studentas)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))
@@ -121,7 +125,7 @@ WHERE Id = @id;";
             }
         }
 
-        // Ištrinti studentą
+        // Ištrinti studentą pagal ID
         public void Delete(int id)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))

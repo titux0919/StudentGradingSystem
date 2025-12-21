@@ -8,27 +8,32 @@ namespace StudentGradingSystem.Forms
 {
     public partial class StudentaiForm : Form
     {
+        // Repozitorijos darbui su lentelėmis
         private readonly StudentasRepository _studentasRepository = new StudentasRepository();
         private readonly GrupeRepository _grupeRepository = new GrupeRepository();
         private readonly NaudotojasRepository _naudotojasRepository = new NaudotojasRepository();
 
+        // šiuo metu pasirinktas studentas (redagavimui/trinimui)
         private Studentas? _pasirinktasStudentas;
         // kad keičiant grupę iš kodo nešoktų SelectedIndexChanged
         private bool _vidinisGrupeKeitimas = false;
 
         public StudentaiForm()
         {
-            InitializeComponent();
+            InitializeComponent(); // inicijuojam komponentus
         }
 
         // ---- FORMOS UŽKROVIMAS ----
         private void StudentaiForm_Load(object sender, EventArgs e)
         {
+            // užkraunam grupes
             UzkrautiGrupes();
 
+            // pasirenkam pirmą grupę, jei yra
             if (cmbGrupe.Items.Count > 0)
                 cmbGrupe.SelectedIndex = 0;
 
+            // užkraunam studentus pagal pasirinktą grupę
             UzkrautiStudentus();
         }
 
@@ -37,8 +42,8 @@ namespace StudentGradingSystem.Forms
         {
             var grupes = _grupeRepository.GetAll();
 
-            cmbGrupe.DisplayMember = "Pavadinimas";
-            cmbGrupe.ValueMember = "Id";
+            cmbGrupe.DisplayMember = "Pavadinimas"; // rodomas tekstas
+            cmbGrupe.ValueMember = "Id"; // vidinė reikšmė
             cmbGrupe.DataSource = grupes;
         }
 
@@ -47,6 +52,7 @@ namespace StudentGradingSystem.Forms
         {
             List<Studentas> studentai;
 
+            // jei pasirinkta grupė - rodom tik tos grupės studentus
             var pasirinktaGrupe = cmbGrupe.SelectedItem as Grupe;
             if (pasirinktaGrupe != null)
             {
@@ -57,13 +63,16 @@ namespace StudentGradingSystem.Forms
                 studentai = _studentasRepository.GetAll();
             }
 
+            // užkraunam į DataGridView
             dgvStudentai.DataSource = null;
             dgvStudentai.AutoGenerateColumns = true;
             dgvStudentai.DataSource = studentai;
 
+            // pervadinam stulpelį GrupeId į Grupė
             if (dgvStudentai.Columns["GrupeId"] != null)
                 dgvStudentai.Columns["GrupeId"].HeaderText = "Grupė";
 
+            // išvalom pasirinkimą ir formos laukus
             dgvStudentai.ClearSelection();
             _pasirinktasStudentas = null;
             txtVardas.Clear();
@@ -73,6 +82,7 @@ namespace StudentGradingSystem.Forms
         // Kai pakeičiama grupė ComboBox'e
         private void cmbGrupe_SelectedIndexChanged(object sender, EventArgs e)
         {
+            // jei keitimas vyksta iš kodo, nieko nedarom
             if (_vidinisGrupeKeitimas)
                 return;
 
@@ -87,7 +97,8 @@ namespace StudentGradingSystem.Forms
                 _pasirinktasStudentas = null;
                 return;
             }
-
+            
+            // paimam pasirinkto studento objektą iš lentelės
             var studentas = dgvStudentai.CurrentRow.DataBoundItem as Studentas;
             if (studentas == null)
             {
@@ -96,7 +107,8 @@ namespace StudentGradingSystem.Forms
             }
 
             _pasirinktasStudentas = studentas;
-
+            
+            // užpildom formos laukus
             txtVardas.Text = studentas.Vardas;
             txtPavarde.Text = studentas.Pavarde;
 
@@ -122,10 +134,12 @@ namespace StudentGradingSystem.Forms
         // ---- PRIDĖTI NAUJĄ STUDENTĄ ----
         private void btnPrideti_Click(object sender, EventArgs e)
         {
+            // nuskaitytome įvestus duomenis
             string vardas = txtVardas.Text.Trim();
             string pavarde = txtPavarde.Text.Trim();
             var grupe = cmbGrupe.SelectedItem as Grupe;
 
+            // tikriname, ar įvesti duomenys
             if (string.IsNullOrWhiteSpace(vardas) ||
                 string.IsNullOrWhiteSpace(pavarde) ||
                 grupe == null)
@@ -142,7 +156,8 @@ namespace StudentGradingSystem.Forms
                 Pavarde = pavarde,
                 GrupeId = grupe.Id
             };
-
+            
+            // bandom pridėti į DB
             try
             {
                 _studentasRepository.Add(naujasStudentas);
@@ -172,6 +187,7 @@ namespace StudentGradingSystem.Forms
 
                 _naudotojasRepository.Add(naujasNaudotojas);
 
+                // informuojam apie sėkmę ir prisijungimo duomenis
                 MessageBox.Show(
                     $"Studentas pridėtas.\n\n" +
                     $"Prisijungimo duomenys:\n" +
@@ -183,6 +199,7 @@ namespace StudentGradingSystem.Forms
             }
             catch (Exception ex)
             {
+                // jei nepavyko sukurti naudotojo, tik įspėjame
                 MessageBox.Show("Studentas pridėtas, bet nepavyko sukurti naudotojo.\n" + ex.Message,
                     "Įspėjimas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -204,6 +221,7 @@ namespace StudentGradingSystem.Forms
         // ---- REDAGUOTI PASIRINKTĄ STUDENTĄ ----
         private void btnRedaguoti_Click(object sender, EventArgs e)
         {
+            // tikrinam, ar yra pasirinktas studentas
             if (_pasirinktasStudentas == null)
             {
                 MessageBox.Show("Pasirink studentą iš sąrašo.",
@@ -211,10 +229,12 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // nuskaitytome įvestus duomenis
             string vardas = txtVardas.Text.Trim();
             string pavarde = txtPavarde.Text.Trim();
             var grupe = cmbGrupe.SelectedItem as Grupe;
 
+            // tikriname, ar įvesti duomenys
             if (string.IsNullOrWhiteSpace(vardas) ||
                 string.IsNullOrWhiteSpace(pavarde) ||
                 grupe == null)
@@ -224,10 +244,12 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // atnaujinam pasirinkto studento duomenis
             _pasirinktasStudentas.Vardas = vardas;
             _pasirinktasStudentas.Pavarde = pavarde;
             _pasirinktasStudentas.GrupeId = grupe.Id;
 
+            // išsaugom pakeitimus DB
             try
             {
                 _studentasRepository.Update(_pasirinktasStudentas);
@@ -245,6 +267,7 @@ namespace StudentGradingSystem.Forms
         // ---- IŠTRINTI STUDENTĄ ----
         private void btnTrinti_Click(object sender, EventArgs e)
         {
+            // tikrinam, ar yra pasirinktas studentas
             if (_pasirinktasStudentas == null)
             {
                 MessageBox.Show("Pasirink studentą iš sąrašo.",
@@ -252,6 +275,7 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // patvirtinimas prieš trynimą
             var ats = MessageBox.Show(
                 $"Ar tikrai trinti studentą: {_pasirinktasStudentas.Vardas} {_pasirinktasStudentas.Pavarde}?",
                 "Patvirtinimas",

@@ -5,6 +5,7 @@ using StudentGradingSystem.Interfaces;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija pažymių duomenų prieigai
     public class PazymysRepository : IPazymysRepository
     {
         // Gauti visus pažymius pagal studentą
@@ -16,6 +17,7 @@ namespace StudentGradingSystem.Repositories
             {
                 conn.Open();
 
+                // Pazymys stulpelį pervadinam į PazymysReiksme, kad atitiktų modelį
                 string sql = @"
 SELECT Id, StudentasId, DalykasId, Pazymys AS PazymysReiksme
 FROM pazymiai
@@ -23,10 +25,12 @@ WHERE StudentasId = @studId;";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // Parametras – saugus filtravimas pagal studentą
                     cmd.Parameters.AddWithValue("@studId", studentasId);
 
                     using (var reader = cmd.ExecuteReader())
                     {
+                        // Skaitom visus pažymius ir kuriam objektus
                         while (reader.Read())
                         {
                             list.Add(new Pazymys
@@ -44,7 +48,7 @@ WHERE StudentasId = @studId;";
             return list;
         }
 
-        // Pridėti naują pažymį
+        // Prideda naują pažymį
         public void Add(Pazymys pazymys)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))
@@ -66,7 +70,7 @@ VALUES (@studId, @dalykasId, @pazymys);";
             }
         }
 
-        // Atnaujinti esamą pažymį
+        // Atnaujinti esamą pažymį pagal ID
         public void Update(Pazymys pazymys)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))
@@ -92,7 +96,7 @@ WHERE Id = @id;";
             }
         }
 
-        // Ištrinti pažymį
+        // Ištrinti pažymį pagal ID
         public void Delete(int id)
         {
             using (var conn = new MySqlConnection(Database.ConnectionString))

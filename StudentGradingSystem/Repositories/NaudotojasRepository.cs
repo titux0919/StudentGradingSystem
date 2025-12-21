@@ -7,8 +7,10 @@ using StudentGradingSystem.Interfaces;
 
 namespace StudentGradingSystem.Repositories
 {
+    // Repozitorija naudotojų duomenų prieigai
     public class NaudotojasRepository : INaudotojasRepository
     {
+        // Duomenų bazės prisijungimo eilutė
         private readonly string _connectionString = Database.ConnectionString;
 
         // ---- LOGIN ----
@@ -26,14 +28,17 @@ LIMIT 1;";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
+                    // Pridedame parametrus
                     cmd.Parameters.AddWithValue("@name", prisijungimoVardas);
                     cmd.Parameters.AddWithValue("@pass", slaptazodis);
 
                     using (var reader = cmd.ExecuteReader())
                     {
+                        // Jei nerado - prisijungimas neteisingas
                         if (!reader.Read())
                             return null;
 
+                        // Jei rado - grąžinam naudotoją
                         return new Naudotojas
                         {
                             Id = reader.GetInt32("Id"),
@@ -51,7 +56,8 @@ LIMIT 1;";
             }
         }
 
-        // ---- GET ALL (jei reikės) ----
+        // ---- GET ALL (jei prireiktų) ----
+        // Gražina visų naudotojų sąrašą
         public List<Naudotojas> GetAll()
         {
             var list = new List<Naudotojas>();
@@ -89,6 +95,7 @@ FROM naudotojai;";
         }
 
         // ---- ADD ----
+        // Prideda naują naudotoją
         public void Add(Naudotojas naudotojas)
         {
             using (var conn = new MySqlConnection(_connectionString))
@@ -108,17 +115,19 @@ VALUES (@login, @vardas, @pavarde, @pass, @role, @grupeId);";
                     cmd.Parameters.AddWithValue("@pass", naudotojas.Slaptazodis);
                     cmd.Parameters.AddWithValue("@role", naudotojas.Role);
 
+                    // Jei naudotojas priskirtas grupei, pridedame GrupeId, kitu atveju - DBNull
                     if (naudotojas.GrupeId.HasValue)
                         cmd.Parameters.AddWithValue("@grupeId", naudotojas.GrupeId.Value);
                     else
                         cmd.Parameters.AddWithValue("@grupeId", DBNull.Value);
 
-                    cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery(); // Vykdome komandą INSERT
                 }
             }
         }
 
         // ---- UPDATE (jei reikėtų) ----
+        // Atnaujina naudotojo duomenis
         public void Update(Naudotojas naudotojas)
         {
             using (var conn = new MySqlConnection(_connectionString))
@@ -149,12 +158,13 @@ WHERE Id = @id;";
                     else
                         cmd.Parameters.AddWithValue("@grupeId", DBNull.Value);
 
-                    cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery(); // Vykdome komandą UPDATE
                 }
             }
         }
 
         // ---- DELETE PAGAL ID ----
+        // Ištrina naudotoją pagal ID
         public void Delete(int id)
         {
             using (var conn = new MySqlConnection(_connectionString))
@@ -172,6 +182,7 @@ WHERE Id = @id;";
         }
 
         // ---- DELETE STUDENT USER (kai trinam studentą) ----
+        // Trina studento naudotoją, kai šalinmas studentas iš duomenų bazės
         public void DeleteStudentUser(string vardas, string pavarde, int grupeId)
         {
             using (var conn = new MySqlConnection(_connectionString))

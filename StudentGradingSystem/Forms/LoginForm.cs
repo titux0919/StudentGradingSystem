@@ -9,21 +9,22 @@ namespace StudentGradingSystem
 {
     public partial class LoginForm : Form
     {
-        // Repository darbui su MySQL lentele Naudotojai
+        // prisijungimo tikrinimas per repository
         private readonly INaudotojasRepository _naudotojasRepository = new NaudotojasRepository();
 
         public LoginForm()
         {
-            InitializeComponent();
+            InitializeComponent(); // inicijuojam komponentus
         }
 
         // Mygtuko "Prisijungti" įvykis
         private void btnPrisijungti_Click_1(object sender, EventArgs e)
         {
+            // nuskaityti įvestus duomenis (be tarpų)
             string ivestasVardas = txtVardas.Text.Trim();
             string ivestasSlaptazodis = txtSlaptazodis.Text.Trim();
 
-            // Paprasta validacija
+            // tikriname, ar įvesti abu laukai
             if (string.IsNullOrWhiteSpace(ivestasVardas) ||
                 string.IsNullOrWhiteSpace(ivestasSlaptazodis))
             {
@@ -32,20 +33,22 @@ namespace StudentGradingSystem
                 return;
             }
 
+            // Bandome rasti naudotoją duomenų bazėje
             Naudotojas? naudotojas = null;
 
             try
             {
-                // Klausiame duomenų bazės per repository
+                // tikriname prisijungimo duomenis per repository
                 naudotojas = _naudotojasRepository.GetByNameAndPassword(ivestasVardas, ivestasSlaptazodis);
             }
             catch (Exception ex)
             {
+                // Klaidos pranešimas, jei nepavyksta prisijungti prie DB
                 MessageBox.Show("Nepavyko prisijungti prie duomenų bazės.\n" + ex.Message,
                     "DB klaida", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-
+            // Jei naudotojas nerastas
             if (naudotojas == null)
             {
                 MessageBox.Show("Neteisingi prisijungimo duomenys.", "Klaida",
@@ -68,12 +71,13 @@ namespace StudentGradingSystem
                     kitaForma = new StudentasForm(naudotojas);
                     break;
                 default:
+                    // Neatpažinta rolė
                     MessageBox.Show("Nežinoma naudotojo rolė: " + naudotojas.Role,
                         "Klaida", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
             }
 
-            // Rodom atitinkamą langą
+            // Rodome atitinkamą langą
             this.Hide();
             kitaForma.ShowDialog();
             this.Show();

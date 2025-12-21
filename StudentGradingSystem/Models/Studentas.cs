@@ -2,16 +2,19 @@
 
 namespace StudentGradingSystem.Models
 {
+    // Studentas klasė, paveldinti iš Naudotojas
     public class Studentas : Naudotojas
     {
-        private int _grupeId; // enkapsuliacija (paslėptas laukas)
+        // vidinis grupės ID laukas (paslėptas)
+        private int _grupeId;
 
+        // studento grupė
         public int GrupeId
         {
             get => _grupeId;
             set
             {
-                // Saugus variantas: neleisim 0 ar neigiamų
+                // Saugus variantas: neleižiama 0 ar neigiamų reikšmių
                 if (value <= 0)
                     throw new ArgumentException("GrupeId turi būti > 0");
 
@@ -19,13 +22,13 @@ namespace StudentGradingSystem.Models
             }
         }
 
-        // POLIMORFIZMAS (override bazinės klasės virtual metodo)
+        // pakeistas rodomas tekstas studentui
         public override string GetRodymoTekstas()
         {
             return $"{Vardas} {Pavarde} (studentas, grupė {GrupeId})";
         }
 
-        // Kad NIEKUR UI nepasikeistų, jei anksčiau naudojai ToString()
+        // Tekstas, kuris bus rodomas UI sąrašuose
         public override string ToString()
         {
             return $"{Vardas} {Pavarde}";

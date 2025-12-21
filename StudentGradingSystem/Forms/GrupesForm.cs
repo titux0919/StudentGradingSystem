@@ -15,6 +15,7 @@ namespace StudentGradingSystem.Forms
 
         public GrupesForm()
         {
+            // inicijuojam komponentus
             InitializeComponent();
         }
 
@@ -36,19 +37,10 @@ namespace StudentGradingSystem.Forms
             txtNaujaGrupe.Clear();
         }
 
+        // Uždaryti formą
         private void btnUzdaryti_Click(object sender, EventArgs e)
         {
             this.Close();
-        }
-
-        private void btnUzdaryti_Click_1(object sender, EventArgs e)
-        {
-            this.Close();
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-            // nieko nedarom – tik kad dizaineris nepyktų
         }
 
         // Mygtukas "Pridėti" – nauja grupė
@@ -71,6 +63,7 @@ namespace StudentGradingSystem.Forms
         // Mygtukas "Redaguoti" – pakeičiam esamos grupės pavadinimą
         private void btnRedaguoti_Click(object sender, EventArgs e)
         {
+            // Patikrinam, ar yra pasirinkta grupė
             if (_pasirinktaGrupe == null)
             {
                 MessageBox.Show("Pasirink grupę iš sąrašo, kurią nori redaguoti.");
@@ -99,21 +92,17 @@ namespace StudentGradingSystem.Forms
             if (dgvGrupes.CurrentRow == null)
                 return;
 
-            // DataGridView yra pririštas prie List<Grupe>,
-            // todėl eilutės DataBoundItem yra Grupe objektas
+            // Paimam pasirinktą grupę; jei jos nėra – nutraukiam veiksmą
             var grupe = dgvGrupes.CurrentRow.DataBoundItem as Grupe;
             if (grupe == null)
                 return;
 
+            // Įsimenam pasirinktą grupę ir parodom pavadinimą lauke
             _pasirinktaGrupe = grupe;
             txtNaujaGrupe.Text = grupe.Pavadinimas;
         }
 
-        private void dgvGrupes_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            // šiuo metu nenaudojam
-        }
-
+        // Mygtukas "Ištrinti" – ištrina pasirinktą grupę
         private void btnIstrinti_Click(object sender, EventArgs e)
         {
             if (_pasirinktaGrupe == null)
@@ -121,7 +110,7 @@ namespace StudentGradingSystem.Forms
                 MessageBox.Show("Pasirink grupę iš sąrašo, kurią nori ištrinti.");
                 return;
             }
-
+            // Patvirtinimas
             var dialog = MessageBox.Show(
                 $"Ar tikrai nori ištrinti grupę '{_pasirinktaGrupe.Pavadinimas}'?",
                 "Patvirtinimas",
@@ -131,6 +120,7 @@ namespace StudentGradingSystem.Forms
 
             if (dialog == DialogResult.Yes)
             {
+                // Ištriname iš DB
                 _grupeRepository.Delete(_pasirinktaGrupe.Id);
                 UžkrautiGrupes();
             }

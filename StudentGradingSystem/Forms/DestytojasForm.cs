@@ -27,6 +27,7 @@ namespace StudentGradingSystem.Forms
             // rodome prisijungusį dėstytoją
             lblUser.Text = $"Prisijungęs: {_prisijungesDestytojas.Vardas} {_prisijungesDestytojas.Pavarde}";
 
+            // pradiniai duomenys formoje
             UzkrautiGrupes();               // grupių sąrašas
             UzkrautiStudentusPagalGrupe();  // pirmos grupės studentai
             UzkrautiPazymiusStudentui();    // ir jų pažymiai
@@ -40,33 +41,45 @@ namespace StudentGradingSystem.Forms
         {
             var grupes = _grupeRepository.GetAll();
 
+            // jei nėra grupių – informuojam dėstytoją
             if (grupes.Count == 0)
             {
                 MessageBox.Show("Duomenų bazėje nėra grupių.",
                     "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
+            
+            // užkraunam grupes į ComboBox
             cmbGrupe.DataSource = grupes;
+            
+            // rodomas tekstas vartotojui (grupės pavadinimas)
             cmbGrupe.DisplayMember = "Pavadinimas";
+            // vidinė reikšmė (grupės ID)
             cmbGrupe.ValueMember = "Id";
         }
 
         // STUDENTAI PAGAL PASIRINKTĄ GRUPĘ
         private void UzkrautiStudentusPagalGrupe()
         {
+            // paimame pasirinktą grupę iš ComboBox
             var grupe = cmbGrupe.SelectedItem as Grupe;
             if (grupe == null)
                 return;
 
+            // išsaugome pasirinktos grupės ID
             int grupeId = grupe.Id;
 
+            // gauname studentus pagal grupės ID
             var studentai = _studentasRepository.GetByGrupeId(grupeId);
+            
+            // užkrauname į DataGridView
             dgvStudentai.DataSource = studentai;
 
+            // paslepiame GrupeId stulpelį
             if (dgvStudentai.Columns["GrupeId"] != null)
                 dgvStudentai.Columns["GrupeId"].Visible = false;
         }
 
+        // pasikeitus grupei - atstatom studentus ir jų pažymius
         private void cmbGrupe_SelectedIndexChanged(object sender, EventArgs e)
         {
             UzkrautiStudentusPagalGrupe();
@@ -78,10 +91,16 @@ namespace StudentGradingSystem.Forms
         // =====================================================
         private void UzkrautiDalykus()
         {
+            // gauname visus dalykus iš duomenų bazės
             var dalykai = _dalykasRepository.GetAll();
-
+            
+            // užpildome ComboBox dalykų sąrašu
             cmbDalykas.DataSource = dalykai;
+            
+            // rodome pavadinimą
             cmbDalykas.DisplayMember = "Pavadinimas";
+            
+            // vidinė reikšmė - ID
             cmbDalykas.ValueMember = "Id";
         }
 
@@ -90,20 +109,25 @@ namespace StudentGradingSystem.Forms
         // =====================================================
         private void UzkrautiPazymiusStudentui()
         {
+            // patikriname, ar yra pasirinktas studentas
             if (dgvStudentai.CurrentRow == null)
                 return;
 
+            // paimame pasirinkto studento objektą iš lentelės
             var studentas = dgvStudentai.CurrentRow.DataBoundItem as Studentas;
             if (studentas == null)
                 return;
 
+            // gauname pažymius iš duomenų bazės pagal studento ID
             var pazymiai = _pazymysRepository.GetByStudentId(studentas.Id);
             dgvPazymiai.DataSource = pazymiai;
 
+            // paslepiame StudentasId stulpelį
             if (dgvPazymiai.Columns["StudentasId"] != null)
                 dgvPazymiai.Columns["StudentasId"].Visible = false;
         }
 
+        // pasikeitus pasirinktam studentui - užkraunam jo pažymius
         private void dgvStudentai_SelectionChanged(object sender, EventArgs e)
         {
             UzkrautiPazymiusStudentui();
@@ -112,6 +136,7 @@ namespace StudentGradingSystem.Forms
         // ---- Pridėti pažymį ----
         private void btnPridetiPazymi_Click(object sender, EventArgs e)
         {
+            // patikriname, ar yra pasirinktas studentas
             if (dgvStudentai.CurrentRow == null)
             {
                 MessageBox.Show("Pirmiausia pasirink studentą.", "Klaida",
@@ -119,10 +144,12 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // paimame pasirinkto studento objektą iš lentelės
             var studentas = dgvStudentai.CurrentRow.DataBoundItem as Studentas;
             if (studentas == null)
                 return;
 
+            // patikriname, ar yra pasirinktas dalykas
             if (cmbDalykas.SelectedValue == null)
             {
                 MessageBox.Show("Pasirink dalyką.", "Klaida",
@@ -130,9 +157,11 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // pasiimame pasirinktą dalyko ID ir pažymio reikšmę
             int dalykasId = Convert.ToInt32(cmbDalykas.SelectedValue);
             int reiksme = (int)nudPazymys.Value;
 
+            // sukuriame naują pažymio objektą
             var pazymys = new Pazymys
             {
                 StudentasId = studentas.Id,
@@ -140,6 +169,7 @@ namespace StudentGradingSystem.Forms
                 PazymysReiksme = reiksme
             };
 
+            // išsaugome duomenų bazėje
             _pazymysRepository.Add(pazymys);
             UzkrautiPazymiusStudentui();
         }
@@ -147,17 +177,19 @@ namespace StudentGradingSystem.Forms
         // ---- Redaguoti pažymį ----
         private void btnRedaguotiPazymi_Click(object sender, EventArgs e)
         {
+            // patikriname, ar yra pasirinktas pažymys
             if (dgvPazymiai.CurrentRow == null)
             {
                 MessageBox.Show("Pasirink pažymį iš sąrašo.", "Klaida",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
+            // paimame pasirinkto pažymio objektą iš lentelės
             var pasirinktas = dgvPazymiai.CurrentRow.DataBoundItem as Pazymys;
             if (pasirinktas == null)
                 return;
 
+            // patikriname, ar yra pasirinktas dalykas
             if (cmbDalykas.SelectedValue == null)
             {
                 MessageBox.Show("Pasirink dalyką.", "Klaida",
@@ -165,9 +197,11 @@ namespace StudentGradingSystem.Forms
                 return;
             }
 
+            // pakeičime dalyko ID ir pažymio reikšmę
             pasirinktas.DalykasId = Convert.ToInt32(cmbDalykas.SelectedValue);
             pasirinktas.PazymysReiksme = (int)nudPazymys.Value;
 
+            // atnaujiname duomenų bazėje
             _pazymysRepository.Update(pasirinktas);
             UzkrautiPazymiusStudentui();
         }
@@ -175,6 +209,7 @@ namespace StudentGradingSystem.Forms
         // ---- Trinti pažymį ----
         private void btnTrintiPazymi_Click(object sender, EventArgs e)
         {
+            // patikriname, ar yra pasirinktas pažymys
             if (dgvPazymiai.CurrentRow == null)
             {
                 MessageBox.Show("Pasirink pažymį iš sąrašo.", "Klaida",
@@ -186,6 +221,7 @@ namespace StudentGradingSystem.Forms
             if (pasirinktas == null)
                 return;
 
+            // patvirtinimas
             var ats = MessageBox.Show("Ar tikrai trinti pažymį?",
                                       "Patvirtinimas",
                                       MessageBoxButtons.YesNo,
@@ -194,6 +230,7 @@ namespace StudentGradingSystem.Forms
             if (ats != DialogResult.Yes)
                 return;
 
+            // triname iš duomenų bazės
             _pazymysRepository.Delete(pasirinktas.Id);
             UzkrautiPazymiusStudentui();
         }
