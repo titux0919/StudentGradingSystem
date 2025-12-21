@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace StudentGradingSystem.Models
+﻿namespace StudentGradingSystem.Models
 {
-    internal class Administratorius
+    public class Administratorius : Naudotojas
     {
     }
 }
