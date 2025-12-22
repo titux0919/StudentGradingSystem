@@ -50,7 +50,6 @@
             dgvGrupes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvGrupes.Size = new Size(800, 450);
             dgvGrupes.TabIndex = 0;
-            dgvGrupes.CellContentClick += dgvGrupes_CellContentClick;
             dgvGrupes.SelectionChanged += dgvGrupes_SelectionChanged;
             // 
             // btnUzdaryti
@@ -61,7 +60,7 @@
             btnUzdaryti.TabIndex = 1;
             btnUzdaryti.Text = "Uždaryti";
             btnUzdaryti.UseVisualStyleBackColor = true;
-            btnUzdaryti.Click += btnUzdaryti_Click_1;
+            btnUzdaryti.Click += btnUzdaryti_Click;
             // 
             // lblNaujaGrupe
             // 
