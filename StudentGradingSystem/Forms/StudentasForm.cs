@@ -2,6 +2,7 @@
 using StudentGradingSystem.Models;
 using StudentGradingSystem.Repositories;
 using System;
+using System.Linq; // <-- REIKALINGA paieškai
 using System.Windows.Forms;
 
 namespace StudentGradingSystem.Forms
@@ -12,12 +13,13 @@ namespace StudentGradingSystem.Forms
         private readonly Naudotojas _naudotojas;
         private readonly IPazymysRepository _pazymysRepository = new PazymysRepository();
         private readonly IDalykasRepository _dalykasRepository = new DalykasRepository();
+        private readonly StudentasRepository _studentasRepository = new StudentasRepository(); // <-- PRIDĖTA
 
         // Konstruktorius, kuriam perduodamas prisijungęs studentas
         public StudentasForm(Naudotojas naudotojas)
         {
             InitializeComponent(); // inicijuojam komponentus
-            _naudotojas = naudotojas; // saugo prijungusį studentą
+            _naudotojas = naudotojas; // saugom prisijungusį naudotoją
 
             lblUser.Text = $"Prisijungęs studentas: {naudotojas.Vardas} {naudotojas.Pavarde}";
         }
@@ -31,15 +33,25 @@ namespace StudentGradingSystem.Forms
         // Užkrauna pažymius į DataGridView
         private void UzkrautiPazymius()
         {
-            // 1. Gaunam pažymius pagal studento ID
-            var pazymiai = _pazymysRepository.GetByStudentId(_naudotojas.Id);
+            // 1. Surandam studento įrašą studentų lentelėje
+            var studentas = _studentasRepository.GetAll()
+                .FirstOrDefault(s =>
+                    s.Vardas == _naudotojas.Vardas &&
+                    s.Pavarde == _naudotojas.Pavarde);
 
-            // 2. Įdedam į lentelę
+            // Jei studento neradom – nieko nerodom
+            if (studentas == null)
+                return;
+
+            // 2. Gaunam pažymius pagal TIKRĄ studento ID (studentai.Id)
+            var pazymiai = _pazymysRepository.GetByStudentId(studentas.Id);
+
+            // 3. Įdedam į lentelę
             dgvPazymiai.DataSource = pazymiai;
 
-            // 3. Paslepiam StudentasId stulpelį, nes studentui jis nereikalingas
+            // 4. Paslepiam StudentasId stulpelį, nes studentui jis nereikalingas
             if (dgvPazymiai.Columns["StudentasId"] != null)
-                dgvPazymiai.Columns["StudentasId"].Visible = false; 
+                dgvPazymiai.Columns["StudentasId"].Visible = false;
         }
 
         // Mygtukas "Atsijungti" – uždaro formą
